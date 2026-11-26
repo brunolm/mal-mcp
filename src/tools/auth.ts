@@ -62,7 +62,7 @@ export function registerAuthTools(
     {
       title: "Authenticate with MyAnimeList",
       description:
-        "Start the MyAnimeList OAuth2 flow. On stdio deployments this opens a browser and waits for the local callback; on hosted deployments this returns an authorization URL for you to open manually — tokens are persisted to this session's storage when the MAL redirect completes.",
+        "Start the MyAnimeList OAuth2 flow. On local deployments this opens a browser and waits for the local callback; on hosted deployments this returns an authorization URL for you to open manually — tokens are persisted to this session's storage when the MAL redirect completes.",
       inputSchema: {
         port: z
           .number()
@@ -71,13 +71,13 @@ export function registerAuthTools(
           .max(65535)
           .optional()
           .describe(
-            "stdio only: local callback port (default 8765 or MAL_AUTH_PORT). Ignored on hosted deployments.",
+            "local only: local callback port (default 8765 or MAL_AUTH_PORT). Ignored on hosted deployments.",
           ),
         open_browser: z
           .boolean()
           .optional()
           .describe(
-            "stdio only: attempt to open the authorization URL automatically (default true).",
+            "local only: attempt to open the authorization URL automatically (default true).",
           ),
       },
     },

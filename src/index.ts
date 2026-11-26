@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { readPortFlag, serveHttp } from "./http.js";
 import { runAuthFlow } from "./auth.js";
 import { MalClient } from "./mal-client.js";
 import { FileStore } from "./storage.js";
@@ -19,7 +20,7 @@ async function seedConfigFromEnv(client: MalClient): Promise<void> {
   });
 }
 
-class StdioAuthFlow implements AuthFlow {
+class LocalAuthFlow implements AuthFlow {
   constructor(private readonly client: MalClient) {}
 
   async begin({
@@ -65,18 +66,27 @@ async function main(): Promise<void> {
   const client = new MalClient(store);
   await seedConfigFromEnv(client);
 
-  const server = new McpServer({
-    name: "mal-mcp",
-    version: "0.1.0",
-  });
+  const createServer = (): McpServer => {
+    const server = new McpServer({
+      name: "mal-mcp",
+      version: "0.1.0",
+    });
 
-  registerAuthTools(server, client, new StdioAuthFlow(client));
-  registerAnimeTools(server, client);
-  registerMangaTools(server, client);
-  registerUserTools(server, client);
+    registerAuthTools(server, client, new LocalAuthFlow(client));
+    registerAnimeTools(server, client);
+    registerMangaTools(server, client);
+    registerUserTools(server, client);
 
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
+    return server;
+  };
+
+  const port = readPortFlag(process.argv);
+  if (port) {
+    serveHttp("mal-mcp", createServer, port);
+    return;
+  }
+
+  await createServer().connect(new StdioServerTransport());
 }
 
 main().catch((err) => {
